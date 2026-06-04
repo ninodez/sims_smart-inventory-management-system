@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIMS | Reports</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    .reports-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .report-card {
+      background: rgba(12, 20, 35, 0.75);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 28px;
+      padding: 24px;
+      transition: 0.25s ease;
+    }
+
+    .report-card:hover {
+      transform: translateY(-5px);
+      border-color: #38bdf8;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .report-card i {
+      font-size: 2.4rem;
+      color: #38bdf8;
+      margin-bottom: 16px;
+    }
+
+    .report-card h2 {
+      font-size: 2.2rem;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .report-card p {
+      color: #94a3b8;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .chart-card {
+      background: rgba(12, 20, 35, 0.75);
+      backdrop-filter: blur(14px);
+      border-radius: 30px;
+      padding: 24px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .chart-card h3 {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #7dd3fc;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 320px;
+    }
+
+    @media (max-width: 900px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+  <div class="sidebar">
+    <div class="logo-area">
+      <i class="fas fa-brain"></i>
+      <h2>SIMS</h2>
+    </div>
+    <ul class="nav-links">
+      <li onclick="location.href='dashboard.html'"><i class="fas fa-chart-pie"></i><span>Dashboard</span></li>
+      <li onclick="location.href='expiry.html'"><i class="fas fa-calendar-exclamation"></i><span>Expiry Alerts</span></li>
+      <li onclick="location.href='inventory.html'"><i class="fas fa-clipboard-list"></i><span>Inventory List</span></li>
+      <li onclick="location.href='stock.html'"><i class="fas fa-arrow-right-arrow-left"></i><span>Stock In / Out</span></li>
+      <li class="active" onclick="location.href='reports.html'"><i class="fas fa-chart-line"></i><span>Reports</span></li>
+      <li onclick="location.href='settings.html'"><i class="fas fa-sliders-h"></i><span>Settings</span></li>
+      <li onclick="logout()"><i class="fas fa-door-open"></i><span>Logout</span></li>
+    </ul>
+    <div class="sidebar-footer"><i class="fas fa-microchip"></i><span> AI 3.0</span></div>
+  </div>
+
+  <div class="content">
+
+    <div class="topbar">
+      <div class="left-top">
+        <span class="menu-btn" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </span>
+        <h3>INVENTORY REPORT CENTER <span class="badge-future">ANALYTICS</span></h3>
+      </div>
+
+      <div class="right-top">
+        <div class="user-profile">
+          <i class="fas fa-user-circle"></i>
+          <span id="userDisplay"></span>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="title glow-title">
+      <i class="fas fa-chart-column"></i>
+      Reports & Analytics
+    </h2>
+
+    <div class="reports-grid">
+      <div class="report-card">
+        <i class="fas fa-boxes-stacked"></i>
+        <h2 id="totalProductsCard">--</h2>
+        <p>Total Products</p>
+      </div>
+
+      <div class="report-card">
+        <i class="fas fa-arrow-up"></i>
+        <h2 id="totalStockInCard">--</h2>
+        <p>Stock In Transactions</p>
+      </div>
+
+      <div class="report-card">
+        <i class="fas fa-arrow-down"></i>
+        <h2 id="totalStockOutCard">--</h2>
+        <p>Stock Out Transactions</p>
+      </div>
+
+      <div class="report-card">
+        <i class="fas fa-triangle-exclamation"></i>
+        <h2 id="criticalStocksCard" style="color: #f87171;">--</h2>
+        <p>Critical Stocks</p>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-line"></i> Weekly Activity Volume</h3>
+        <div class="chart-container">
+          <canvas id="inventoryChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-pie"></i> Category Share</h3>
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  // Sidebar responsive toggle
+  function toggleSidebar() {
+    const sidebar = document.querySelector(".sidebar");
+    if(sidebar) sidebar.classList.toggle("collapsed");
+  }
+
+  // Verification & initialization loading loops
+  window.addEventListener("DOMContentLoaded", () => {
+    checkAuth();
+    renderCalculatedMetrics();
+  });
+
+  async function renderCalculatedMetrics() {
+    let inventory = [];
+    let stats = { stockIn: 0, stockOut: 0, movements: [] };
+    try {
+      inventory = await getInventory();
+      stats = await getMovementStats();
+    } catch (err) {
+      console.error(err);
+    }
+    const movements = stats.movements || [];
+
+    // Set Dynamic Card Values
+    document.getElementById("totalProductsCard").innerText = inventory.length;
+    document.getElementById("totalStockInCard").innerText = stats.stockIn.toLocaleString();
+    document.getElementById("totalStockOutCard").innerText = stats.stockOut.toLocaleString();
+
+    let criticalCount = inventory.filter(p => parseInt(p.quantity || 0) <= 5).length;
+    document.getElementById("criticalStocksCard").innerText = criticalCount;
+
+    // Line Chart Population from Actual History
+    const dailyFlux = { 'Mon': 0, 'Tue': 0, 'Wed': 0, 'Thu': 0, 'Fri': 0, 'Sat': 0, 'Sun': 0 };
+    movements.forEach(m => {
+      const when = m.date || m.createdAt;
+      if (when) {
+        const parsedDay = new Date(when).toLocaleDateString([], { weekday: 'short' });
+        if (dailyFlux[parsedDay] !== undefined) dailyFlux[parsedDay] += parseInt(m.quantity || 0);
+      }
+    });
+
+    new Chart(document.getElementById('inventoryChart'), {
+      type: 'line',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [{
+          label: 'Transaction Units',
+          data: Object.values(dailyFlux),
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.05)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+          x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+        }
+      }
+    });
+
+    // Doughnut Category Share calculation logic
+    const categoriesMap = {};
+    inventory.forEach(p => {
+      const category = p.category || 'General';
+      categoriesMap[category] = (categoriesMap[category] || 0) + 1;
+    });
+
+    let keys = Object.keys(categoriesMap);
+    let dataValues = Object.values(categoriesMap);
+
+    if (keys.length === 0) {
+      keys = ['Beverages', 'Bakery', 'Dairy', 'Frozen'];
+      dataValues = [10, 15, 20, 25];
+    }
+
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'doughnut',
+      data: {
+        labels: keys,
+        datasets: [{
+          data: dataValues,
+          backgroundColor: ['#38bdf8', '#2563eb', '#7dd3fc', '#0ea5e9', '#34d399', '#f43f5e']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#cbd5e1', padding: 12 } }
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>

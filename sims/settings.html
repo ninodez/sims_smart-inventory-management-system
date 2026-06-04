@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIMS | Settings</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .settings-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .settings-card {
+      background: rgba(12, 20, 35, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 24px;
+      transition: 0.25s ease;
+    }
+
+    .settings-card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-4px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .settings-card h3 {
+      margin-bottom: 20px;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .settings-group {
+      margin-bottom: 18px;
+    }
+
+    .settings-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .settings-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #334155;
+      color: #fff;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .settings-input:focus {
+      border-color: #38bdf8;
+      outline: none;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+
+    .save-btn {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+      width: 100%;
+    }
+
+    .save-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 26px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .3s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px; width: 18px;
+      left: 4px; bottom: 4px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #2563eb;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    .success-message {
+      display: none;
+      margin-top: 15px;
+      padding: 10px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #4ade80;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Navigation Buttons Section */
+    .nav-buttons-card {
+      background: rgba(12, 20, 35, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 24px;
+      transition: 0.25s ease;
+      grid-column: span 2;
+    }
+
+    .nav-buttons-card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-4px);
+    }
+
+    .nav-buttons-card h3 {
+      margin-bottom: 20px;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-btn {
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      padding: 14px 28px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn:hover {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .nav-btn i {
+      font-size: 1.2rem;
+    }
+
+    @media (max-width: 768px) {
+      .settings-container {
+        grid-template-columns: 1fr;
+      }
+      .nav-buttons-card {
+        grid-column: span 1;
+      }
+      .button-group {
+        flex-direction: column;
+      }
+      .nav-btn {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+  <div class="sidebar">
+    <div class="logo-area">
+      <i class="fas fa-brain"></i>
+      <h2>SIMS</h2>
+    </div>
+    <ul class="nav-links">
+      <li onclick="location.href='dashboard.html'"><i class="fas fa-chart-pie"></i><span>Dashboard</span></li>
+      <li onclick="location.href='expiry.html'"><i class="fas fa-calendar-exclamation"></i><span>Expiry Alerts</span></li>
+      <li onclick="location.href='inventory.html'"><i class="fas fa-clipboard-list"></i><span>Inventory List</span></li>
+      <li onclick="location.href='stock.html'"><i class="fas fa-arrow-right-arrow-left"></i><span>Stock In / Out</span></li>
+      <li onclick="location.href='reports.html'"><i class="fas fa-chart-line"></i><span>Reports</span></li>
+      <li class="active" onclick="location.href='settings.html'"><i class="fas fa-sliders-h"></i><span>Settings</span></li>
+      <li onclick="logout()"><i class="fas fa-door-open"></i><span>Logout</span></li>
+    </ul>
+    <div class="sidebar-footer"><i class="fas fa-microchip"></i><span> AI 3.0</span></div>
+  </div>
+
+  <div class="content">
+
+    <div class="topbar">
+      <div class="left-top">
+        <span class="menu-btn" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </span>
+        <h3>SYSTEM PREFERENCES & SETTINGS</h3>
+      </div>
+
+      <div class="right-top">
+        <div class="user-profile">
+          <i class="fas fa-user-circle"></i>
+          <span id="userDisplay"></span>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="title glow-title">
+      <i class="fas fa-sliders"></i>
+      Control Settings Configuration
+    </h2>
+
+    <div class="settings-container">
+      
+      <div class="settings-card">
+        <h3><i class="fas fa-user-gear"></i> Profile Management</h3>
+        <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 20px;">
+          Connected User: <strong id="profileName" style="color:#38bdf8;"></strong>
+        </p>
+
+        <div class="settings-group">
+          <label>Update Account Name</label>
+          <input type="text" id="newUsername" class="settings-input">
+        </div>
+
+        <div class="settings-group">
+          <label>New Password Profile</label>
+          <input type="password" id="newPassword" class="settings-input" placeholder="••••••••">
+        </div>
+
+        <div class="settings-group">
+          <label>Confirm Password Profile</label>
+          <input type="password" id="confirmPassword" class="settings-input" placeholder="••••••••">
+        </div>
+
+        <button class="save-btn" onclick="saveAccountSettings()">
+          <i class="fas fa-save"></i> Save Profile Data
+        </button>
+
+        <div class="success-message" id="accountSuccess">
+          ✅ Account credentials successfully updated!
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3><i class="fas fa-sliders"></i> App Parameters</h3>
+
+        <div class="toggle-row">
+          <div>
+            <h4 style="margin-bottom:2px;">Live System Warnings</h4>
+            <small style="color: #94a3b8;">Receive inventory low-stock alerts</small>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="notifToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <h4 style="margin-bottom:2px;">Local Cache Standby</h4>
+            <small style="color: #94a3b8;">Pre-load structures and database vectors</small>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="autoSaveToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button class="save-btn" style="margin-top: 58px;" onclick="savePreferences()">
+          <i class="fas fa-circle-check"></i> Save Global Settings
+        </button>
+
+        <div class="success-message" id="prefSuccess">
+          ✅ Hardware configuration profile synchronized successfully!
+        </div>
+      </div>
+
+      <!-- Navigation Buttons Section - ALL THREE BUTTONS -->
+      <div class="nav-buttons-card">
+        <h3><i class="fas fa-compass"></i> Quick Navigation</h3>
+        <p style="color: #94a3b8; margin-bottom: 20px; text-align: center;">Learn more about SIMS, our features, or get support</p>
+        <div class="button-group">
+          <button class="nav-btn" onclick="location.href='about.html'">
+            <i class="fas fa-info-circle"></i> About / Problem Background
+          </button>
+          <button class="nav-btn" onclick="location.href='features.html'">
+            <i class="fas fa-lightbulb"></i> Features / Solution
+          </button>
+          <button class="nav-btn" onclick="location.href='contact.html'">
+            <i class="fas fa-headset"></i> Contact / Feedback / Support
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  function toggleSidebar() {
+    const sidebar = document.querySelector(".sidebar");
+    if(sidebar) sidebar.classList.toggle("collapsed");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    checkAuth();
+
+    let user = localStorage.getItem("loggedInUser") || "Store Owner";
+    document.getElementById("profileName").innerText = user;
+    document.getElementById("newUsername").value = user;
+    document.getElementById("userDisplay").innerText = user;
+
+    let notifState = localStorage.getItem("sims_notifications") === "true";
+    document.getElementById("notifToggle").checked = notifState;
+  });
+
+  async function saveAccountSettings(){
+    let username = document.getElementById("newUsername").value.trim();
+    let pass = document.getElementById("newPassword").value;
+    let confirm = document.getElementById("confirmPassword").value;
+
+    if(username === ""){
+      alert("❌ Username cannot be empty.");
+      return;
+    }
+
+    if(pass !== "" && pass !== confirm){
+      alert("❌ Passwords do not match.");
+      return;
+    }
+
+    try {
+      const body = { username };
+      if (pass) body.password = pass;
+      const data = await api("/auth/profile", { method: "PUT", body });
+
+      localStorage.setItem("loggedInUser", data.username);
+      document.getElementById("userDisplay").innerText = data.username;
+      document.getElementById("profileName").innerText = data.username;
+      document.getElementById("newPassword").value = "";
+      document.getElementById("confirmPassword").value = "";
+
+      const alertBox = document.getElementById("accountSuccess");
+      alertBox.style.display = "block";
+      setTimeout(() => { alertBox.style.display = "none"; }, 3000);
+    } catch (err) {
+      alert("❌ " + err.message);
+    }
+  }
+
+  function savePreferences(){
+    let notifications = document.getElementById("notifToggle").checked;
+    localStorage.setItem("sims_notifications", notifications);
+
+    const alertBox = document.getElementById("prefSuccess");
+    alertBox.style.display = "block";
+    setTimeout(() => { alertBox.style.display = "none"; }, 3000);
+  }
+</script>
+</body>
+</html>

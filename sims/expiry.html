@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMS | Expiry Alerts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="dashboard">
+
+  <div class="sidebar">
+  <div class="logo-area">
+    <i class="fas fa-brain"></i>
+    <h2>SIMS</h2>
+  </div>
+  <ul class="nav-links">
+    <li id="nav-dash" onclick="location.href='dashboard.html'"><i class="fas fa-chart-pie"></i><span>Dashboard</span></li>
+    <li id="nav-expiry" onclick="location.href='expiry.html'"><i class="fas fa-calendar-exclamation"></i><span>Expiry Alerts</span></li>
+    <li id="nav-inv" onclick="location.href='inventory.html'"><i class="fas fa-clipboard-list"></i><span>Inventory List</span></li>
+    <li id="nav-stock" onclick="location.href='stock.html'"><i class="fas fa-arrow-right-arrow-left"></i><span>Stock In / Out</span></li>
+    <li id="nav-reports" onclick="location.href='reports.html'"><i class="fas fa-chart-line"></i><span>Reports</span></li>
+    <li id="nav-settings" onclick="location.href='settings.html'"><i class="fas fa-sliders-h"></i><span>Settings</span></li>
+    <li onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></li>
+  </ul>
+  <div class="sidebar-footer"><i class="fas fa-microchip"></i><span> AI 3.0</span></div>
+</div>
+
+  <div class="content">
+    <div class="topbar">
+      <div class="left-top">
+        <span class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></span>
+        <h3>SMART INVENTORY SYSTEM <span class="badge-future">EXPIRY MONITOR</span></h3>
+      </div>
+      <div class="right-top">
+        <div class="notification-icon"><i class="fas fa-bell"></i><span class="notif-dot"></span></div>
+        <div class="user-profile"><i class="fas fa-user-circle"></i><span id="userDisplay"></span></div>
+      </div>
+    </div>
+
+    <h2 class="title glow-title"><i class="fas fa-hourglass-half"></i> Expiry Alerts</h2>
+
+    <div class="table-section expiry-table-section">
+      <div class="table-header">
+        <h3><i class="fas fa-exclamation-triangle"></i> Products nearing expiry</h3>
+        <button class="view-btn" onclick="refreshAlerts()">Refresh <i class="fas fa-sync-alt"></i></button>
+      </div>
+      <div class="table-container">
+        <table class="expiry-table">
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>Expiry Date</th>
+              <th>Days Left</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="expiryTableBody">
+            </tbody>
+        </table>
+      </div>
+      
+      <div class="alert-footer-message">
+        <i class="fas fa-bell"></i> Stay alert! Check these items and take action to avoid losses.
+      </div>
+      <div class="copyright-footer">
+        © 2036 Smart Inventory System. All rights reserved.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function() {
+    checkAuth();
+    renderExpiryAlerts();
+  });
+
+  function getExpiryStatus(expiryDateStr) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const expiryDate = new Date(expiryDateStr);
+    const diffDays = Math.ceil((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) {
+      return { days: diffDays, text: "Expired", class: "status-expired" };
+    } else if (diffDays <= 7) {
+      return { days: diffDays, text: "Nearing Expiry", class: "status-warning" };
+    } else {
+      return { days: diffDays, text: "Good", class: "status-good" };
+    }
+  }
+
+  async function renderExpiryAlerts() {
+    const tbody = document.getElementById('expiryTableBody');
+    if (!tbody) return;
+
+    let inventory = [];
+    try {
+      inventory = await getInventory();
+    } catch (err) {
+      console.error(err);
+    }
+
+    if (!inventory || inventory.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">No products tracked.</td></tr>`;
+      return;
+    }
+
+    // Sort: Show Expired/Nearing Expiry first
+    const sortedInventory = [...inventory].sort((a,b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+
+    tbody.innerHTML = sortedInventory.map(p => {
+      const status = getExpiryStatus(p.expiryDate);
+      
+      let daysDisplay = status.days < 0 ? "Expired" : (status.days === 0 ? "Today" : `${status.days} days`);
+
+      return `
+        <tr>
+          <td><span class="product-badge"><i class="fas fa-box"></i> ${p.name}</span></td>
+          <td>${p.expiryDate}</td>
+          <td>${daysDisplay}</td>
+          <td><span class="status-badge ${status.class}">${status.text}</span></td>
+          <td><button class="action-btn notify-btn" onclick="notifyProduct('${p.name}')">Notify</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function notifyProduct(productName) {
+    alert(`🔔 Notification alert dispatched successfully for ${productName}.`);
+  }
+
+  function refreshAlerts() {
+    renderExpiryAlerts();
+  }
+</script>
+</body>
+</html>

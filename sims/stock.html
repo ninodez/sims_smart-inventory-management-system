@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMS | Stock In / Out</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Additional form styling for stock page */
+    .form-container {
+      background: rgba(10, 20, 35, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 30px 35px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .form-group {
+      margin-bottom: 24px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 500;
+      color: #b9c8ff;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid #2d3a5e;
+      border-radius: 24px;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.25s ease;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+    .radio-group {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+    .radio-group input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #3b82f6;
+      margin: 0;
+    }
+    .submit-btn {
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1rem;
+      margin-top: 10px;
+    }
+    .stock-footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 0.75rem;
+      opacity: 0.5;
+    }
+    @media (max-width: 768px) {
+      .form-container { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- SIDEBAR (same as other pages) -->
+  <div class="sidebar">
+    <div class="logo-area">
+         <i class="fas fa-brain"></i>
+         <h2>SIMS</h2>
+    </div>
+    <ul class="nav-links">
+         <li id="nav-dash" onclick="location.href='dashboard.html'"><i class="fas fa-chart-pie"></i><span>Dashboard</span></li>
+         <li id="nav-expiry" onclick="location.href='expiry.html'"><i class="fas fa-calendar-exclamation"></i><span>Expiry Alerts</span></li>
+         <li id="nav-inv" onclick="location.href='inventory.html'"><i class="fas fa-clipboard-list"></i><span>Inventory List</span></li>
+         <li id="nav-stock" class="active" onclick="location.href='stock.html'"><i class="fas fa-arrow-right-arrow-left"></i><span>Stock In / Out</span></li>
+         <li id="nav-reports" onclick="location.href='reports.html'"><i class="fas fa-chart-bar"></i><span>Reports</span></li>
+         <li id="nav-settings" onclick="location.href='settings.html'"><i class="fas fa-cog"></i><span>Settings</span></li>
+         <li class="logout-link" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></li>
+    </ul>
+    <div class="sidebar-footer"><i class="fas fa-microchip"></i><span> AI 3.0</span></div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="content">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="left-top">
+        <span class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></span>
+        <h3>SMART INVENTORY SYSTEM <span class="badge-future">STOCK MOVEMENT</span></h3>
+      </div>
+      <div class="right-top">
+        <div class="notification-icon"><i class="fas fa-bell"></i><span class="notif-dot"></span></div>
+        <div class="user-profile"><i class="fas fa-user-circle"></i><span id="userDisplay"></span></div>
+      </div>
+    </div>
+
+    <h2 class="title glow-title"><i class="fas fa-exchange-alt"></i> Record Stock Movement</h2>
+
+    <!-- STOCK FORM (exactly as per image) -->
+    <div class="form-container">
+      <form id="stockForm" onsubmit="submitStockTransaction(event)">
+        <!-- Product dropdown -->
+        <div class="form-group">
+          <label><i class="fas fa-box"></i> Product</label>
+          <select id="productSelect" required>
+            <option value="" disabled selected>Select product</option>
+            <option value="Milk">Milk</option>
+            <option value="Bread">Bread</option>
+            <option value="Juice">Juice</option>
+            <option value="Yogurt">Yogurt</option>
+            <option value="Cheese">Cheese</option>
+            <option value="Apples">Apples</option>
+          </select>
+        </div>
+
+        <!-- Action radio buttons -->
+        <div class="form-group">
+          <label><i class="fas fa-exchange-alt"></i> Action</label>
+          <div class="radio-group">
+            <label>
+              <input type="radio" name="action" value="Stock In" required> Stock In
+            </label>
+            <label>
+              <input type="radio" name="action" value="Stock Out" required> Stock Out
+            </label>
+          </div>
+        </div>
+
+        <!-- Quantity -->
+        <div class="form-group">
+          <label><i class="fas fa-calculator"></i> Quantity</label>
+          <input type="number" id="quantity" placeholder="Enter quantity" min="1" required>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+          <label><i class="fas fa-calendar-alt"></i> Date</label>
+          <input type="date" id="transactionDate" required>
+        </div>
+
+        <!-- Notes (optional) -->
+        <div class="form-group">
+          <label><i class="fas fa-pen"></i> Notes (optional)</label>
+          <textarea id="notes" rows="3" placeholder="Enter notes"></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">Submit Transaction <i class="fas fa-paper-plane"></i></button>
+      </form>
+    </div>
+
+    <div class="stock-footer">
+      © 2025 Smart Inventory System. All rights reserved.
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function() {
+    checkAuth();
+    populateProductDropdown();
+    document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+  });
+
+  async function populateProductDropdown() {
+    const select = document.getElementById('productSelect');
+    if (!select) return;
+    try {
+      const inventory = await getInventory();
+      select.innerHTML = '<option value="" disabled selected>Select a product...</option>' +
+        inventory.map(p => `<option value="${p._id}">${p.name} (In Stock: ${p.quantity})</option>`).join('');
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function submitStockTransaction(event) {
+    event.preventDefault();
+
+    const productId = document.getElementById('productSelect').value;
+    const actionEl = document.querySelector('input[name="action"]:checked');
+    const quantity = document.getElementById('quantity').value;
+    const date = document.getElementById('transactionDate').value;
+    const notes = document.getElementById('notes').value;
+
+    if (!productId || !actionEl || !quantity || !date) {
+      alert("❌ Please fill out all required fields.");
+      return;
+    }
+
+    try {
+      const result = await api("/movements", {
+        method: "POST",
+        body: { productId, type: actionEl.value, quantity, date, notes },
+      });
+      alert(`✅ ${actionEl.value} recorded for ${result.product.name}!`);
+      document.getElementById('stockForm').reset();
+      document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+      populateProductDropdown();
+    } catch (err) {
+      alert("❌ " + err.message);
+    }
+  }
+</script>

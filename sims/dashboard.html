@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>SIMS | Smart Inventory Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Modal styles (futuristic, glassmorphism) */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: visibility 0.2s, opacity 0.2s;
+    }
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .modal-container {
+      background: rgba(15, 25, 45, 0.95);
+      backdrop-filter: blur(16px);
+      border-radius: 32px;
+      width: 90%;
+      max-width: 650px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 25px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(56, 189, 248, 0.2);
+      transform: scale(0.95);
+      transition: transform 0.2s ease;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .modal-header h3 {
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fbbf24;
+    }
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #9ca3af;
+      transition: 0.2s;
+      width: auto;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+    .close-modal:hover {
+      color: #f87171;
+      transform: scale(1.1);
+      background: none;
+    }
+    .modal-body {
+      padding: 20px 24px 30px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .expiry-modal-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .expiry-modal-table th,
+    .expiry-modal-table td {
+      padding: 12px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .expiry-modal-table th {
+      color: #93c5fd;
+      font-weight: 500;
+    }
+    .no-items {
+      text-align: center;
+      color: #9ca3af;
+      padding: 30px;
+    }
+    @media (max-width: 600px) {
+      .modal-container { width: 95%; }
+      .modal-header h3 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="dashboard">
+
+  <div class="sidebar">
+    <div class="logo-area">
+      <i class="fas fa-brain"></i>
+      <h2>SIMS</h2>
+    </div>
+    <ul class="nav-links">
+      <li class="active" onclick="location.href='dashboard.html'"><i class="fas fa-chart-pie"></i><span>Dashboard</span></li>
+      <li onclick="location.href='expiry.html'"><i class="fas fa-calendar-exclamation"></i><span>Expiry Alerts</span></li>
+      <li onclick="location.href='inventory.html'"><i class="fas fa-clipboard-list"></i><span>Inventory List</span></li>
+      <li onclick="location.href='stock.html'"><i class="fas fa-arrow-right-arrow-left"></i><span>Stock In / Out</span></li>
+      <li onclick="location.href='reports.html'"><i class="fas fa-chart-line"></i><span>Reports</span></li>
+      <li onclick="location.href='settings.html'"><i class="fas fa-sliders-h"></i><span>Settings</span></li>
+      <li onclick="logout()"><i class="fas fa-door-open"></i><span>Logout</span></li>
+    </ul>
+    <div class="sidebar-footer"><i class="fas fa-microchip"></i><span> AI 3.0</span></div>
+  </div>
+
+  <div class="content">
+    <div class="topbar">
+      <div class="left-top">
+        <span class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></span>
+        <h3>SMART INVENTORY SYSTEM <span class="badge-future">LIVE</span></h3>
+      </div>
+      <div class="right-top">
+        <div class="notification-icon" onclick="location.href='expiry.html'" style="cursor: pointer;">
+          <i class="fas fa-bell"></i><span class="notif-dot"></span>
+        </div>
+        <div class="user-profile">
+          <i class="fas fa-user-circle"></i><span id="userDisplay">Store Owner</span>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="title glow-title"><i class="fas fa-chart-simple"></i> Dashboard Overview</h2>
+
+    <div class="cards">
+      <div class="card-box">
+        <div class="card-icon-wrapper"><i class="fas fa-cubes"></i></div>
+        <h4>Total Products</h4>
+        <h2 id="totalProductsCard">--</h2>
+        <p>active tracked items</p>
+      </div>
+      
+      <div class="card-box" style="cursor: pointer;" onclick="location.href='inventory.html'">
+        <div class="card-icon-wrapper"><i class="fas fa-exclamation-triangle"></i></div>
+        <h4>Low Stock Items</h4>
+        <h2 id="lowStockCard">--</h2>
+        <p>reorder threshold</p>
+      </div>
+
+      <div class="card-box" style="cursor: pointer;" onclick="showExpiryModal()">
+        <div class="card-icon-wrapper"><i class="fas fa-hourglass-end"></i></div>
+        <h4>Expiring Soon</h4>
+        <h2 id="expiringCard">--</h2>
+        <p>critical or past due</p>
+        <div class="card-trend warn"><i class="fas fa-clock"></i> view</div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-icon-wrapper"><i class="fas fa-chart-line"></i></div>
+        <h4>Total Actions</h4>
+        <h2 id="totalTransactionsCard">--</h2>
+        <p>logged actions</p>
+      </div>
+    </div>
+
+    <div class="table-section">
+      <div class="table-header">
+        <h3><i class="fas fa-waveform"></i> Recent Stock Movements</h3>
+        <button class="view-btn" onclick="location.href='reports.html'">View Analytics <i class="fas fa-arrow-right"></i></button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Type</th>
+              <th>Quantity</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="recentMovementsBody">
+            <tr><td colspan="4" style="text-align:center; color:#64748b;">Loading recent activities...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer-note"><i class="fas fa-robot"></i> SIMS Matrix Core Engine operational.</div>
+    </div>
+  </div>
+</div>
+
+<div id="expiryModal" class="modal-overlay" onclick="closeModalOnOutside(event)">
+  <div class="modal-container" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-hourglass-half"></i> Attention Required</h3>
+      <button class="close-modal" onclick="closeExpiryModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <table class="expiry-modal-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Time Remaining</th>
+            <th>Status Badge</th>
+          </tr>
+        </thead>
+        <tbody id="modalTableBody">
+          </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  // Cached inventory so the modal does not need to re-fetch.
+  let dashboardInventory = [];
+
+  // Page initialization on load
+  window.addEventListener('DOMContentLoaded', async function() {
+    checkAuth();
+    await renderDashboardStats();
+    await renderRecentActivities();
+  });
+
+  // Gathers data and loads card numerical indicators from the API
+  async function renderDashboardStats() {
+    try {
+      const inventory = await getInventory();
+      const stats = await getMovementStats();
+      dashboardInventory = inventory;
+
+      // 1. Total distinct tracking products
+      document.getElementById('totalProductsCard').innerText = inventory.length;
+
+      // 2. Count low stock items (quantity <= 5)
+      const lowStockCount = inventory.filter(p => p.quantity <= 5).length;
+      document.getElementById('lowStockCard').innerText = lowStockCount;
+
+      // 3. Count alerts (Items that are Expired or Expiring Soon)
+      const expiringCount = inventory.filter(p => {
+        const t = getProductStatus(p).text;
+        return t === "Expired" || t === "Expiring Soon";
+      }).length;
+      document.getElementById('expiringCard').innerText = expiringCount;
+
+      // 4. Cumulative historical transaction counter metrics
+      document.getElementById('totalTransactionsCard').innerText = stats.total;
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  // Inject latest 5 actions to dashboard activity feed
+  async function renderRecentActivities() {
+    const tbody = document.getElementById('recentMovementsBody');
+    if (!tbody) return;
+
+    const recentMovements = await getRecentMovements(5);
+
+    if (recentMovements.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">No movements recorded yet.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = recentMovements.map(m => {
+      const typeClass = m.type === 'Stock In' ? 'type-in' : 'type-out';
+      const indicatorPrefix = m.type === 'Stock In' ? '+' : '-';
+      const when = m.createdAt
+        ? new Date(m.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : m.date;
+      return `
+        <tr>
+          <td><span class="product-badge"><i class="fas fa-box"></i> ${m.productName}</span></td>
+          <td><span class="${typeClass}">${m.type}</span></td>
+          <td>${indicatorPrefix}${m.quantity}</td>
+          <td>${when}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Opens modal with detailed breakdown of items flagged as warnings
+  function showExpiryModal() {
+    const criticalItems = dashboardInventory.filter(p => {
+      const t = getProductStatus(p).text;
+      return t === "Expired" || t === "Expiring Soon";
+    });
+    const tbody = document.getElementById('modalTableBody');
+    
+    if (!tbody) return;
+
+    if (criticalItems.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" class="no-items">🎉 All tracked items are safe and under healthy timelines.</td></tr>`;
+    } else {
+      tbody.innerHTML = criticalItems.map(p => {
+        const status = getProductStatus(p);
+        let remainingText = status.days < 0 ? `${Math.abs(status.days)} days overdue` : `${status.days} days left`;
+        if (status.days === 0) remainingText = "Expires Today";
+
+        return `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td class="${status.days < 0 ? 'negative-days' : ''}">${remainingText}</td>
+            <td><span class="${status.class}">${status.text}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('expiryModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  
+  function closeExpiryModal() {
+    document.getElementById('expiryModal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  
+  function closeModalOnOutside(event) {
+    if (event.target === document.getElementById('expiryModal')) {
+      closeExpiryModal();
+    }
+  }
+
+  // toggleSidebar() and logout() are provided by script.js
+
+  // Close modal via Escape keys
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeExpiryModal();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIMS | Contact & Support</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .contact-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .contact-card, .feedback-card, .support-card, .info-card {
+      background: rgba(12, 20, 35, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 28px;
+      transition: 0.25s ease;
+    }
+
+    .contact-card:hover, .feedback-card:hover, .support-card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-4px);
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+    .contact-card h3, .feedback-card h3, .support-card h3, .info-card h3 {
+      color: #7dd3fc;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #94a3b8;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #334155;
+      color: #fff;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: #38bdf8;
+      outline: none;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .submit-btn {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+      width: 100%;
+    }
+
+    .submit-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+    }
+
+    .contact-info-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .contact-info-row i {
+      width: 30px;
+      color: #38bdf8;
+      font-size: 1.2rem;
+    }
+
+    .faq-item {
+      margin-bottom: 20px;
+    }
+
+    .faq-question {
+      color: #38bdf8;
+      font-weight: 500;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-question:hover {
+      color: #7dd3fc;
+    }
+
+    .faq-answer {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      display: none;
+      padding-left: 20px;
+      border-left: 2px solid #2563eb;
+      margin-top: 8px;
+    }
+
+    .faq-answer.show {
+      display: block;
+    }
+
+    .success-message {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #4ade80;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .contact-container {
+        grid-template-columns: 1fr;
+      }
+      .full-width {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+  <!-- LEFT SIDEBAR - WITH About, Features, Contact buttons (ALL THREE) -->
+  <div class="sidebar">
+    <div class="logo-area">
+      <i class="fas fa-brain"></i>
+      <h2>SIMS</h2>
+    </div>
+    <ul class="nav-links">
+      <li onclick="location.href='dashboard.html'"><i class="fas fa-chart-pie"></i><span>Dashboard</span></li>
+      <li onclick="location.href='expiry.html'"><i class="fas fa-calendar-exclamation"></i><span>Expiry Alerts</span></li>
+      <li onclick="location.href='inventory.html'"><i class="fas fa-clipboard-list"></i><span>Inventory List</span></li>
+      <li onclick="location.href='stock.html'"><i class="fas fa-arrow-right-arrow-left"></i><span>Stock In / Out</span></li>
+      <li onclick="location.href='reports.html'"><i class="fas fa-chart-line"></i><span>Reports</span></li>
+      <li onclick="location.href='settings.html'"><i class="fas fa-sliders-h"></i><span>Settings</span></li>
+      <!-- ALL THREE informational page buttons - ALWAYS visible on About, Features, Contact -->
+      <li onclick="location.href='about.html'"><i class="fas fa-info-circle"></i><span>About</span></li>
+      <li onclick="location.href='features.html'"><i class="fas fa-lightbulb"></i><span>Features</span></li>
+      <li class="active" onclick="location.href='contact.html'"><i class="fas fa-envelope"></i><span>Contact</span></li>
+      <li onclick="logout()"><i class="fas fa-door-open"></i><span>Logout</span></li>
+    </ul>
+    <div class="sidebar-footer"><i class="fas fa-microchip"></i><span> AI 3.0</span></div>
+  </div>
+
+  <div class="content">
+    <div class="topbar">
+      <div class="left-top">
+        <span class="menu-btn" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </span>
+        <h3>CONTACT & SUPPORT</h3>
+      </div>
+      <div class="right-top">
+        <div class="user-profile">
+          <i class="fas fa-user-circle"></i>
+          <span id="userDisplay"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-container">
+
+      
+
+      <div class="info-card">
+        <h3><i class="fas fa-address-card"></i> Contact Information</h3>
+        <div class="contact-info-row"><i class="fas fa-envelope"></i><span>support@sims-inventory.com</span></div>
+        <div class="contact-info-row"><i class="fas fa-clock"></i><span>Mon-Fri: 8:00 AM - 6:00 PM</span></div>
+        <div class="contact-info-row"><i class="fas fa-map-marker-alt"></i><span>Manila, Philippines</span></div>
+      </div>
+
+      <div class="feedback-card">
+        <h3><i class="fas fa-star"></i> Quick Feedback</h3>
+        <p style="color: #94a3b8; margin-bottom: 20px;">Rate your experience with SIMS</p>
+        <div class="form-group">
+          <label>How would you rate SIMS?</label>
+          <select id="ratingSelect" class="form-select">
+            <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+            <option value="4">⭐⭐⭐⭐ - Good</option>
+            <option value="3">⭐⭐⭐ - Average</option>
+            <option value="2">⭐⭐ - Poor</option>
+            <option value="1">⭐ - Very Poor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Suggestions for improvement (optional)</label>
+          <textarea id="feedbackText" class="form-textarea" placeholder="Tell us how we can make SIMS better..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="submitFeedback()"><i class="fas fa-thumbs-up"></i> Submit Feedback</button>
+        <div class="success-message" id="feedbackSuccess">✅ Thank you for your feedback!</div>
+      </div>
+
+      <div class="support-card full-width">
+        <h3><i class="fas fa-question-circle"></i> Frequently Asked Questions</h3>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            How do I add a new product? <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">Go to Inventory List page, scroll to "Add New Product" section, fill in the product name, quantity, expiry date, and supplier, then click "Save Product".</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            How do expiry alerts work? <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">The system automatically checks expiry dates daily. Products expiring within 7 days appear in the Expiry Alerts page. You can also enable Live System Warnings in Settings.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            Is SIMS free to use? <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">Yes! SIMS is completely free for small sari-sari stores and local businesses. We believe in supporting community entrepreneurs.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFAQ(this)">
+            How do I record stock in/out? <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">Go to Stock In / Out page, select a product, choose "Stock In" (add stock) or "Stock Out" (sell/remove), enter quantity and date, then click "Submit Transaction".</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  function toggleSidebar() {
+    const sidebar = document.querySelector(".sidebar");
+    if(sidebar) sidebar.classList.toggle("collapsed");
+  }
+
+  function toggleFAQ(element) {
+    const answer = element.nextElementSibling;
+    answer.classList.toggle("show");
+    const icon = element.querySelector("i");
+    if (icon) {
+      if (answer.classList.contains("show")) {
+        icon.classList.remove("fa-chevron-down");
+        icon.classList.add("fa-chevron-up");
+      } else {
+        icon.classList.remove("fa-chevron-up");
+        icon.classList.add("fa-chevron-down");
+      }
+    }
+  }
+
+  function sendMessage(event) {
+    event.preventDefault();
+    const name = document.getElementById("contactName").value;
+    const email = document.getElementById("contactEmail").value;
+    const subject = document.getElementById("contactSubject").value;
+    const message = document.getElementById("contactMessage").value;
+    
+    console.log("Message sent:", { name, email, subject, message });
+    
+    const successMsg = document.getElementById("contactSuccess");
+    successMsg.style.display = "block";
+    
+    document.getElementById("contactForm").reset();
+    
+    setTimeout(() => {
+      successMsg.style.display = "none";
+    }, 3000);
+  }
+
+  function submitFeedback() {
+    const rating = document.getElementById("ratingSelect").value;
+    const feedback = document.getElementById("feedbackText").value;
+    
+    console.log("Feedback submitted:", { rating, feedback });
+    
+    const successMsg = document.getElementById("feedbackSuccess");
+    successMsg.style.display = "block";
+    
+    document.getElementById("ratingSelect").value = "5";
+    document.getElementById("feedbackText").value = "";
+    
+    setTimeout(() => {
+      successMsg.style.display = "none";
+    }, 3000);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    checkAuth();
+    let user = localStorage.getItem("loggedInUser") || "Store Owner";
+    document.getElementById("userDisplay").innerText = user;
+  });
+</script>
+</body>
+</html>

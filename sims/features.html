@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIMS | Features & Solution</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .features-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .features-header {
+      text-align: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(56, 189, 248, 0.05));
+      border-radius: 32px;
+      margin-bottom: 32px;
+    }
+
+    .features-header h1 {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+      margin-bottom: 40px;
+    }
+
+    .feature-card {
+      background: rgba(12, 20, 35, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 28px;
+      transition: 0.25s ease;
+      text-align: center;
+    }
+
+    .feature-card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-6px);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      color: #38bdf8;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      color: #7dd3fc;
+      margin-bottom: 16px;
+    }
+
+    .feature-card p {
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .benefit-badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-top: 16px;
+    }
+
+    .comparison-table {
+      background: rgba(12, 20, 35, 0.75);
+      border-radius: 28px;
+      padding: 28px;
+      margin-top: 20px;
+    }
+
+    .comparison-table h3 {
+      color: #7dd3fc;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    th {
+      color: #38bdf8;
+    }
+
+    td {
+      color: #cbd5e1;
+    }
+
+    .check {
+      color: #22c55e;
+    }
+
+    .times {
+      color: #ef4444;
+    }
+
+    @media (max-width: 768px) {
+      .features-grid { grid-template-columns: 1fr; }
+      th, td { font-size: 0.85rem; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+  <!-- LEFT SIDEBAR - Same as About and Contact pages (includes About/Contact buttons) -->
+  <div class="sidebar">
+    <div class="logo-area">
+      <i class="fas fa-brain"></i>
+      <h2>SIMS</h2>
+    </div>
+    <ul class="nav-links">
+      <li onclick="location.href='dashboard.html'"><i class="fas fa-chart-pie"></i><span>Dashboard</span></li>
+      <li onclick="location.href='expiry.html'"><i class="fas fa-calendar-exclamation"></i><span>Expiry Alerts</span></li>
+      <li onclick="location.href='inventory.html'"><i class="fas fa-clipboard-list"></i><span>Inventory List</span></li>
+      <li onclick="location.href='stock.html'"><i class="fas fa-arrow-right-arrow-left"></i><span>Stock In / Out</span></li>
+      <li onclick="location.href='reports.html'"><i class="fas fa-chart-line"></i><span>Reports</span></li>
+      <li onclick="location.href='settings.html'"><i class="fas fa-sliders-h"></i><span>Settings</span></li>
+      <!-- About and Contact buttons (appear only on info pages) -->
+      <li onclick="location.href='about.html'"><i class="fas fa-info-circle"></i><span>About</span></li>
+      <li class="active" onclick="location.href='features.html'"><i class="fas fa-lightbulb"></i><span>Features</span></li>
+      <li onclick="location.href='contact.html'"><i class="fas fa-envelope"></i><span>Contact</span></li>
+      <li onclick="logout()"><i class="fas fa-door-open"></i><span>Logout</span></li>
+    </ul>
+    <div class="sidebar-footer"><i class="fas fa-microchip"></i><span> AI 3.0</span></div>
+  </div>
+
+  <div class="content">
+    <div class="topbar">
+      <div class="left-top">
+        <span class="menu-btn" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </span>
+        <h3>FEATURES & SOLUTION</h3>
+      </div>
+      <div class="right-top">
+        <div class="user-profile">
+          <i class="fas fa-user-circle"></i>
+          <span id="userDisplay"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="features-container">
+      <div class="features-header">
+        <h1 class="glow-title">Smart Inventory Management System</h1>
+        <p>Everything you need to reduce waste, save money, and protect your customers</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+          <h3>FIFO Inventory Tracking</h3>
+          <p>First-In-First-Out system automatically prioritizes older stock, ensuring products are sold before they expire.</p>
+          <span class="benefit-badge">💰 Reduces Financial Loss</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-bell"></i></div>
+          <h3>Expiry Date Alerts</h3>
+          <p>Automatic notifications when products are nearing expiration. Never miss an expiry date again.</p>
+          <span class="benefit-badge">🛡️ Protects Consumer Health</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-charging-station"></i></div>
+          <h3>Low Stock Notifications</h3>
+          <p>Get alerted when inventory falls below your threshold. Never run out of best-selling items.</p>
+          <span class="benefit-badge">📈 Maximizes Sales</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
+          <h3>Analytics & Reports</h3>
+          <p>Generate daily, weekly, or monthly reports. Track stock movements and identify trends.</p>
+          <span class="benefit-badge">📊 Data-Driven Decisions</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-search"></i></div>
+          <h3>Product Categorization</h3>
+          <p>Organize products by category (canned goods, snacks, dairy, etc.) for quick searching.</p>
+          <span class="benefit-badge">⚡ Saves Time</span>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+          <h3>Mobile Responsive</h3>
+          <p>Works on any device - desktop, tablet, or smartphone. Manage your store anywhere.</p>
+          <span class="benefit-badge">📱 Accessible Anywhere</span>
+        </div>
+      </div>
+
+      <div class="comparison-table">
+        <h3><i class="fas fa-chart-simple"></i> Manual Tracking vs. SIMS</h3>
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>Manual (Notebook)</th><th>SIMS</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Expiry Tracking</td><td class="times">❌ Often missed</td><td class="check">✅ Automatic alerts</td></tr>
+            <tr><td>Stock Accuracy</td><td class="times">❌ Prone to errors</td><td class="check">✅ Real-time updates</td></tr>
+            <tr><td>Waste Reduction</td><td class="times">❌ High waste</td><td class="check">✅ FIFO system</td></tr>
+            <tr><td>Time Spent</td><td class="times">❌ Hours per week</td><td class="check">✅ Minutes per day</td></tr>
+            <tr><td>Reports</td><td class="times">❌ Manual calculation</td><td class="check">✅ Automatic generation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  function toggleSidebar() {
+    const sidebar = document.querySelector(".sidebar");
+    if(sidebar) sidebar.classList.toggle("collapsed");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    checkAuth();
+    let user = localStorage.getItem("loggedInUser") || "Store Owner";
+    document.getElementById("userDisplay").innerText = user;
+  });
+</script>
+</body>
+</html>
